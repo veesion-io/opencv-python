@@ -14,3 +14,8 @@ requires = [
 # see https://scikit-build.readthedocs.io/en/latest/usage.html#adding-cmake-as-building-requirement-only-if-not-installed-or-too-low-a-version
 build-backend = "backend"
 backend-path = ["_build_backend"]
+
+[[tool.uv.index]]
+name = "veesion-devpi"
+url = "https://devpi.tooling.veesion.io/veesion/veesion/discover/"
+publish-url = "https://devpi.tooling.veesion.io/veesion/veesion/"

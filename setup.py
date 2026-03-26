@@ -13,6 +13,10 @@ from skbuild import cmaker, setup
 def main():
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
+    if "CMAKE_BUILD_PARALLEL_LEVEL" not in os.environ:
+        import multiprocessing
+        os.environ["CMAKE_BUILD_PARALLEL_LEVEL"] = str(multiprocessing.cpu_count())
+
     CI_BUILD = os.environ.get("CI_BUILD", "False")
     is_CI_build = True if CI_BUILD == "1" else False
     cmake_source_dir = "opencv"
@@ -185,8 +189,10 @@ def main():
             "-DBUILD_TESTS=OFF",
             "-DBUILD_PERF_TESTS=OFF",
             "-DBUILD_DOCS=OFF",
-            "-DPYTHON3_LIMITED_API=ON",
+            "-DPYTHON3_LIMITED_API=OFF",
+            "-DWITH_FFMPEG=ON",
             "-DBUILD_OPENEXR=ON",
+            "-DPYTHON3_NUMPY_INCLUDE_DIRS=/usr/local/lib/python3.14t/site-packages/numpy/_core/include/",
         ]
         + (
             # CMake flags for windows/arm64 build

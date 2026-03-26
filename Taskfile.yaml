@@ -1,0 +1,19 @@
+version: "3"
+
+vars:
+  IMAGE_NAME: opencv-python-wheel-builder
+  OUT_DIR: dist
+
+tasks:
+  build:
+    desc: Build la wheel dans Docker et l'exporter localement
+    cmds:
+      - rm -rf {{.OUT_DIR}} && mkdir -p {{.OUT_DIR}}
+      - DOCKER_BUILDKIT=1 docker build --target artifact --output type=local,dest={{.OUT_DIR}} -t {{.IMAGE_NAME}} -f Dockerfile .
+      - ls -1 {{.OUT_DIR}}/opencv_python*.whl
+
+  publish:
+    desc: Publier la wheel sur l'index devpi via uv
+    deps: [build]
+    cmds:
+      - uv publish --index veesion-devpi --username veesion --password "${DEVPI_PASSWORD}" {{.OUT_DIR}}/opencv_python*.whl
