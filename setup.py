@@ -504,9 +504,11 @@ def get_and_set_info(contrib, headless, rolling, ci_build):
     here = os.path.abspath(os.path.dirname(__file__))
     version_file = os.path.join(here, "cv2", "version.py")
 
-    # generate a fresh version.py always when Git repository exists
+    # generate a fresh version.py when Git exists or Docker/Task passes a release segment.
     # (in sdists the version.py file already exists)
-    if os.path.exists(".git"):
+    if os.path.exists(".git") or os.environ.get(
+        "OPENCV_PYTHON_WHEEL_RELEASE_TAG", ""
+    ).strip():
         old_args = sys.argv.copy()
         sys.argv = ["", str(contrib), str(headless), str(rolling), str(ci_build)]
         runpy.run_path("find_version.py", run_name="__main__")

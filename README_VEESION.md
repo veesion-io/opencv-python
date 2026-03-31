@@ -9,6 +9,7 @@ The `Dockerfile` relies on a Python 3.14 base image that can be built from the S
 
 ## Prerequisites
 
+- A **full Git checkout** of this repo as the Docker build context so `.git/` is copied into the image (`setup.py` runs `git submodule sync` and version logic uses Git). Do not add `.git/` to `.dockerignore`.
 - Docker with BuildKit support
 - [Task](https://taskfile.dev/) (`task` command)
 - [uv](https://docs.astral.sh/uv/) (`uv` command)
@@ -36,6 +37,14 @@ What it does:
 Example output filename:
 
 `dist/opencv_python_headless-4.13.0.92-cp314-cp314t-linux_aarch64.whl`
+
+### Wheel version (`4.13.0.92` vs `4.13.0+hash`)
+
+Upstream `find_version.py` only appends `.92` when `git describe --tags` is a **single** token (detached exactly on tag `92`). One commit later you get `92-1-gabc123`, which becomes `4.13.0+abc123`.
+
+`task build` avoids that by reading the **first** field of `git describe --tags` on the **host** (same “base” tag as `92` above) and passing it into the image as `OPENCV_PYTHON_WHEEL_RELEASE_TAG`, so the wheel becomes `4.13.0.92`. Override manually if needed:
+
+`task build RELEASE_TAG=92`
 
 ## Publish the wheel to devpi
 

@@ -3,17 +3,29 @@ version: "3"
 vars:
   IMAGE_NAME: opencv-python-wheel-builder
   OUT_DIR: dist
+  # Optional override; if empty, taken from host: first field of `git describe --tags` (e.g. 92 from `92-3-g...`).
+  RELEASE_TAG: ""
 
 tasks:
   build:
-    desc: Build la wheel dans Docker et l'exporter localement
+    desc: Build the wheel in Docker and export it locally
     cmds:
       - rm -rf {{.OUT_DIR}} && mkdir -p {{.OUT_DIR}}
-      - DOCKER_BUILDKIT=1 docker build --target artifact --output type=local,dest={{.OUT_DIR}} -t {{.IMAGE_NAME}} -f Dockerfile .
+      - |
+        set -e
+        TAG="{{.RELEASE_TAG}}"
+        if [ -z "$TAG" ] && [ -d .git ]; then
+          TAG=$(git describe --tags 2>/dev/null | awk -F- '{print $1; exit}' || true)
+        fi
+        ARGS=""
+        if [ -n "$TAG" ]; then
+          ARGS="$ARGS --build-arg OPENCV_PYTHON_WHEEL_RELEASE_TAG=$TAG"
+        fi
+        DOCKER_BUILDKIT=1 docker build $ARGS --target artifact --output type=local,dest={{.OUT_DIR}} -t {{.IMAGE_NAME}} -f Dockerfile .
       - ls -1 {{.OUT_DIR}}/opencv_python*.whl
 
   publish:
-    desc: Publier la wheel sur l'index devpi via uv
+    desc: Publish the wheel to the devpi index via uv
     deps: [build]
     cmds:
       - uv publish --index veesion-devpi --username veesion --password "${DEVPI_PASSWORD}" {{.OUT_DIR}}/opencv_python*.whl
